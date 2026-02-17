@@ -1,0 +1,188 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.crealitycloud.com/api/cxy/v3/model/recommendv4",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "{\n  \"authority\": \"www.crealitycloud.com\",\n  \"accept\": \"application/json, text/plain, */*\",\n  \"accept-encoding\": \"gzip, deflate, br, zstd\",\n  \"accept-language\": \"en-US,en;q=0.9,fa;q=0.8\",\n  \"content-type\": \"application/json\",\n  \"origin\": \"https://www.crealitycloud.com\",\n  \"sec-ch-ua\": \"\\\"Not:A-Brand\\\";v=\\\"99\\\", \\\"Google Chrome\\\";v=\\\"145\\\", \\\"Chromium\\\";v=\\\"145\\\"\",\n  \"sec-ch-ua-mobile\": \"?0\",\n  \"sec-ch-ua-platform\": \"\\\"Windows\\\"\",\n  \"sec-fetch-dest\": \"empty\",\n  \"sec-fetch-mode\": \"cors\",\n  \"sec-fetch-site\": \"same-origin\",\n  \"user-agent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36\",\n  \"__cxy_app_ch_\": \"Chrome 145.0.0.0\",\n  \"__cxy_app_id_\": \"creality_model\",\n  \"__cxy_app_ver_\": \"6.0.0\",\n  \"__cxy_brand_\": \"creality\",\n  \"__cxy_duid_\": \"df6b874b-b2f0-4c7c-9ebd-c0b9944bfcd8\",\n  \"__cxy_os_lang_\": \"0\",\n  \"__cxy_os_ver_\": \"Windows 10\",\n  \"__cxy_platform_\": \"2\",\n  \"__cxy_requestid_\": \"77c71696-12f7-42c5-8ae5-c377233fa844\",\n  \"__cxy_timezone_\": \"12600\"\n}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"cursor\":\"\",\"isFree\":true,\"limit\":20}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [-304, 16],
+      "id": "f4e5401d-f22e-48c5-b95b-b92abca69ab3",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "result.list",
+        "include": "selectedOtherFields",
+        "fieldsToInclude": "result.list.model.id, result.list.model.covers[0].originUrl, result.list.model.covers[1].originUrl, result.list.model.covers[2].originUrl, result.list.model.covers[3].originUrl, result.list.model.urlAlias, result.list.model.likeCount",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [-96, 16],
+      "id": "8b9b025a-170b-4f59-9561-eba0a2bf74c1",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bcdfdc69-a4b3-4e1f-aa7f-5f9240211cbb",
+              "name": "Name",
+              "value": "={{ $json['result.list'].model.urlAlias }}",
+              "type": "string"
+            },
+            {
+              "id": "f3df7c5c-ea37-485a-8b20-d3f8d6ad350a",
+              "name": "like-Count",
+              "value": "={{ $json['result.list'].model.likeCount }}",
+              "type": "number"
+            },
+            {
+              "id": "83243f89-ac56-482d-9f5d-729d58a45a6e",
+              "name": "link",
+              "value": "=https://www.crealitycloud.com/model-detail/{{ $json['result.list'].model.urlAlias }}",
+              "type": "string"
+            },
+            {
+              "id": "a9dade73-b160-4237-b8ec-634722227551",
+              "name": "cover-1",
+              "value": "={{ $json['result.list'].model.covers[0].url }}",
+              "type": "string"
+            },
+            {
+              "id": "c0afda7d-4057-4b18-9f0a-ba9d12ab7e6f",
+              "name": "cover-2",
+              "value": "={{ $json['result.list'].model.covers[1].url }}",
+              "type": "string"
+            },
+            {
+              "id": "63ea0a4e-9835-4656-9c23-71679852ce6b",
+              "name": "cover-3",
+              "value": "={{ $json['result.list'].model.covers[2].url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [112, 16],
+      "id": "3d76f7af-8a30-402a-87bf-8e281a0b60ab",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "-100375",
+        "file": "={{ $json['cover-1'] }}",
+        "additionalFields": {
+          "caption": "={{ $json.Name }} here is the link {{ $json.link }}"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [640, 16],
+      "id": "2706ec09-0450-445e-b8b2-7ff823973320",
+      "name": "Send a photo message",
+      "webhookId": "5dbe7b60-22a5-49f2-9d0a-995a3a6d090b",
+      "credentials": {
+        "telegramApi": {
+          "id": "x2DD1ukDwSc5U7Cj",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "31bc2dee-6dbb-4ca2-91da-513485968adc",
+              "leftValue": "={{ $json['like-Count'] }}",
+              "rightValue": 100,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [384, 16],
+      "id": "37d1e3fc-bef5-4b93-bb40-c5a90cef3897",
+      "name": "Filter"
+    }
+  ],
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Send a photo message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "eaa6f1d7c8618d96562cd1c2ca7d027e0328bfceafec4216a42e56b2b3bde408"
+  }
+}
